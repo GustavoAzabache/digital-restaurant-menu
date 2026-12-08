@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('tables', function (Blueprint $table) {
             $table->id();
+            $table->uuid('public_id')->unique();
             $table->unsignedInteger('number')->unique(); // Número de mesa único
             $table->boolean('is_occupied')->default(false); // false = libre, true = ocupada
             

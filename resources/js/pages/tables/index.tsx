@@ -282,13 +282,13 @@ export default function TablesIndex({ tables }: { tables: Table[] }) {
                                             asChild
                                             size="icon"
                                             variant="outline"
-                                            title={`Abrir carta QR de Mesa #${table.number}`}
+                                            title={`Abrir carta QR de Mesa #${table.public_id}`}
                                         >
                                             <a
-                                                href={`/menu/mesa/${table.number}`}
+                                                href={`/menu/mesa/${table.public_id}`}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                aria-label={`Abrir carta QR de Mesa #${table.number}`}
+                                                aria-label={`Abrir carta QR de Mesa #${table.public_id}`}
                                             >
                                                 <QrCode className="size-4 text-primary" />
                                             </a>

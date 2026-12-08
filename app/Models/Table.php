@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
 
 class Table extends Model
 {
@@ -62,6 +63,21 @@ class Table extends Model
     public function orders(): \Illuminate\Database\Eloquent\Relations\HasMany
     {
         return $this->hasMany(Order::class);
+    }
+
+    protected static function booted(): void
+    {
+        static::creating(function (Table $table) {
+            if (empty($table->public_id)) {
+                $table->public_id = (string) Str::uuid();
+            }
+        });
+    }
+
+    // Esto le dice a Laravel que busque por public_id en las rutas por defecto
+    public function getRouteKeyName(): string
+    {
+        return 'public_id';
     }
 
 }

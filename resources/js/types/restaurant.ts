@@ -37,6 +37,7 @@ export interface Order {
 
 export interface Table {
     id: number;
+    public_id: string;
     number: number;
     is_occupied: boolean;
     orders?: Order[];

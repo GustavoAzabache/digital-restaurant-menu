@@ -14,8 +14,8 @@ use Inertia\Inertia;
 Route::inertia('/', 'welcome')->name('home');
 
 // Carta digital pública (acceso por QR de cada mesa, SIN dashboard)
-Route::get('/menu/mesa/{table:number}', [PublicMenuController::class, 'show'])->name('public.menu');
-Route::post('/menu/mesa/{table:number}/order', [PublicMenuController::class, 'storeOrder'])->name('public.menu.order');
+Route::get('/menu/mesa/{table}', [PublicMenuController::class, 'show'])->name('public.menu');
+Route::post('/menu/mesa/{table}/order', [PublicMenuController::class, 'storeOrder'])->name('public.menu.order');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function () {

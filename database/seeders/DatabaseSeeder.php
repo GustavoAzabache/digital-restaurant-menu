@@ -9,6 +9,7 @@ use App\Models\Dish;
 use App\Models\Order;
 use App\Models\Table;
 use App\Enums\DishType;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -28,6 +29,7 @@ class DatabaseSeeder extends Seeder
 
         for ($i = 1; $i <= 10; $i++) {
             \App\Models\Table::create([
+                'public_id' => (string) Str::uuid(),
                 'number' => $i,
                 'is_occupied' => false,
             ]);
