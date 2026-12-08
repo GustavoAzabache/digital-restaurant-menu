@@ -1,6 +1,11 @@
 export type DishType = 'entradas' | 'principales' | 'bebidas';
 
-export type OrderStatus = 'pendiente' | 'preparando' | 'servido' | 'pagado' | 'cancelado';
+export type OrderStatus =
+    | 'pendiente'
+    | 'preparando'
+    | 'servido'
+    | 'pagado'
+    | 'cancelado';
 
 export interface SelectOption<T = string> {
     value: T;

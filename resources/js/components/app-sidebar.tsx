@@ -1,10 +1,14 @@
 import { Link } from '@inertiajs/react';
-import { BookOpen, FolderGit2, LayoutGrid } from 'lucide-react';
+import {
+    Armchair,
+    ClipboardList,
+    LayoutGrid,
+    QrCode,
+    UtensilsCrossed,
+} from 'lucide-react';
 import AppLogo from '@/components/app-logo';
-import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
-import { UtensilsCrossed, Armchair, ClipboardList } from 'lucide-react';
 import {
     Sidebar,
     SidebarContent,
@@ -13,6 +17,7 @@ import {
     SidebarMenu,
     SidebarMenuButton,
     SidebarMenuItem,
+    SidebarSeparator,
 } from '@/components/ui/sidebar';
 import { dashboard } from '@/routes';
 import type { NavItem } from '@/types';
@@ -29,37 +34,32 @@ const mainNavItems: NavItem[] = [
         icon: Armchair,
     },
     {
-        title: 'Carta / Platillos',
+        title: 'Platillos',
         href: '/dishes',
         icon: UtensilsCrossed,
     },
     {
-        title: 'Pedidos',
+        title: 'Órdenes',
         href: '/orders',
         icon: ClipboardList,
     },
 ];
 
-const footerNavItems: NavItem[] = [
-    {
-        title: 'Repository',
-        href: 'https://github.com/laravel/react-starter-kit',
-        icon: FolderGit2,
-    },
-    {
-        title: 'Documentation',
-        href: 'https://laravel.com/docs/starter-kits#react',
-        icon: BookOpen,
-    },
-];
-
 export function AppSidebar() {
     return (
-        <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+        <Sidebar
+            collapsible="icon"
+            variant="sidebar"
+            className="border-r-0 bg-gradient-to-b from-[#581320] via-[#4B101B] to-[#390B14] text-sidebar-foreground"
+        >
+            <SidebarHeader className="px-3 pt-4 pb-3">
                 <SidebarMenu>
                     <SidebarMenuItem>
-                        <SidebarMenuButton size="lg" asChild>
+                        <SidebarMenuButton
+                            size="lg"
+                            asChild
+                            className="h-auto py-2 hover:bg-white/8 active:bg-white/12"
+                        >
                             <Link href={dashboard()} prefetch>
                                 <AppLogo />
                             </Link>
@@ -68,12 +68,32 @@ export function AppSidebar() {
                 </SidebarMenu>
             </SidebarHeader>
 
-            <SidebarContent>
+            <SidebarSeparator className="mx-3 bg-white/12" />
+
+            <SidebarContent className="px-2 py-3">
                 <NavMain items={mainNavItems} />
             </SidebarContent>
 
-            <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+            <SidebarFooter className="gap-2 px-2 pb-4">
+                <SidebarSeparator className="mx-1 bg-white/12" />
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            asChild
+                            tooltip={{ children: 'Carta QR (Mesa #1)' }}
+                            className="h-10 rounded-[10px] px-3 text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                        >
+                            <a
+                                href="/menu/mesa/1"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                <QrCode className="size-4" />
+                                <span>Ver Carta QR</span>
+                            </a>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

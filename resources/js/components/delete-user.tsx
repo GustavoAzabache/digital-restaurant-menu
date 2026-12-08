@@ -20,17 +20,18 @@ export default function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-5 border-t border-border pt-6">
             <Heading
                 variant="small"
-                title="Delete account"
-                description="Delete your account and all of its resources"
+                title="Eliminar cuenta"
+                description="Elimina tu cuenta y todos sus datos asociados de forma permanente."
             />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">Warning</p>
+            <div className="space-y-4 rounded-xl border border-red-200/80 bg-red-50/70 p-4 dark:border-red-500/30 dark:bg-red-500/10">
+                <div className="space-y-0.5 text-red-700 dark:text-red-200">
+                    <p className="text-sm font-semibold">Advertencia</p>
                     <p className="text-sm">
-                        Please proceed with caution, this cannot be undone.
+                        Procede con precaución; esta acción no se puede
+                        deshacer.
                     </p>
                 </div>
 
@@ -40,18 +41,17 @@ export default function DeleteUser() {
                             variant="destructive"
                             data-test="delete-user-button"
                         >
-                            Delete account
+                            Eliminar cuenta
                         </Button>
                     </DialogTrigger>
-                    <DialogContent>
+                    <DialogContent className="rounded-2xl">
                         <DialogTitle>
-                            Are you sure you want to delete your account?
+                            ¿Seguro que deseas eliminar tu cuenta?
                         </DialogTitle>
                         <DialogDescription>
-                            Once your account is deleted, all of its resources
-                            and data will also be permanently deleted. Please
-                            enter your password to confirm you would like to
-                            permanently delete your account.
+                            Al eliminar tu cuenta, todos sus datos se borrarán
+                            permanentemente. Ingresa tu contraseña para
+                            confirmar esta acción.
                         </DialogDescription>
 
                         <Form
@@ -61,23 +61,20 @@ export default function DeleteUser() {
                             }}
                             onError={() => passwordInput.current?.focus()}
                             resetOnSuccess
-                            className="space-y-6"
+                            className="space-y-5"
                         >
                             {({ resetAndClearErrors, processing, errors }) => (
                                 <>
                                     <div className="grid gap-2">
-                                        <Label
-                                            htmlFor="password"
-                                            className="sr-only"
-                                        >
-                                            Password
+                                        <Label htmlFor="delete_password">
+                                            Contraseña
                                         </Label>
 
                                         <PasswordInput
-                                            id="password"
+                                            id="delete_password"
                                             name="password"
                                             ref={passwordInput}
-                                            placeholder="Password"
+                                            placeholder="Ingresa tu contraseña"
                                             autoComplete="current-password"
                                         />
 
@@ -87,12 +84,12 @@ export default function DeleteUser() {
                                     <DialogFooter className="gap-2">
                                         <DialogClose asChild>
                                             <Button
-                                                variant="secondary"
+                                                variant="outline"
                                                 onClick={() =>
                                                     resetAndClearErrors()
                                                 }
                                             >
-                                                Cancel
+                                                Cancelar
                                             </Button>
                                         </DialogClose>
 
@@ -105,7 +102,7 @@ export default function DeleteUser() {
                                                 type="submit"
                                                 data-test="confirm-delete-user-button"
                                             >
-                                                Delete account
+                                                Eliminar definitivamente
                                             </button>
                                         </Button>
                                     </DialogFooter>
