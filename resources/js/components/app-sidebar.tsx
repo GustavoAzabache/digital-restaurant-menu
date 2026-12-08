@@ -3,6 +3,7 @@ import {
     Armchair,
     ClipboardList,
     LayoutGrid,
+    NotebookText,
     QrCode,
     UtensilsCrossed,
 } from 'lucide-react';
@@ -37,6 +38,11 @@ const mainNavItems: NavItem[] = [
         title: 'Platillos',
         href: '/dishes',
         icon: UtensilsCrossed,
+    },
+    {
+        title: 'Menús',
+        href: '/menus',
+        icon: NotebookText,
     },
     {
         title: 'Órdenes',

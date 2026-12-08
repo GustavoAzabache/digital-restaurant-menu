@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\DishType;
 use App\Enums\OrderStatus;
 use App\Models\Dish;
+use App\Models\Menu;
 use App\Models\Order;
 use App\Models\Table;
 use Illuminate\Http\RedirectResponse;
@@ -16,7 +17,9 @@ class PublicMenuController extends Controller
 {
     public function show(Table $table): Response
     {
-        $dishes = Dish::orderBy('type')->orderBy('name')->get();
+        $activeMenu = Menu::where('active', true)
+            ->with(['dishes' => fn ($query) => $query->orderBy('menu_dish.position')])
+            ->first();
 
         $types = collect(DishType::cases())->map(fn (DishType $type) => [
             'value' => $type->value,
@@ -32,7 +35,8 @@ class PublicMenuController extends Controller
 
         return Inertia::render('public/menu', [
             'table' => $table,
-            'dishes' => $dishes,
+            'dishes' => $activeMenu?->dishes ?? collect(),
+            'hasActiveMenu' => $activeMenu !== null,
             'types' => $types,
             'activeOrder' => $activeOrder,
         ]);

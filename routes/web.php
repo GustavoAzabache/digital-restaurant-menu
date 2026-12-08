@@ -1,7 +1,9 @@
 <?php
 
 use App\Enums\OrderStatus;
+use App\Http\Controllers\ComandaController;
 use App\Http\Controllers\DishController;
+use App\Http\Controllers\MenuController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\PublicMenuController;
 use App\Http\Controllers\TableController;
@@ -16,6 +18,10 @@ Route::inertia('/', 'welcome')->name('home');
 // Carta digital pública (acceso por QR de cada mesa, SIN dashboard)
 Route::get('/menu/mesa/{table}', [PublicMenuController::class, 'show'])->name('public.menu');
 Route::post('/menu/mesa/{table}/order', [PublicMenuController::class, 'storeOrder'])->name('public.menu.order');
+
+// Comandas para meseros (portal público)
+Route::get('/comandas', [ComandaController::class, 'index'])->name('comandas.index');
+Route::patch('/comandas/{order}/status', [ComandaController::class, 'updateStatus'])->name('comandas.updateStatus');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', function () {
@@ -57,6 +63,12 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
     // Platillos (Administración en el dashboard)
     Route::get('dishes', [DishController::class, 'index'])->name('dishes.index');
+
+    // Menús (armado de menú predefinido)
+    Route::get('menus', [MenuController::class, 'index'])->name('menus.index');
+    Route::patch('menus/{menu}/activate', [MenuController::class, 'activate'])->name('menus.activate');
+    Route::get('menus/create', [MenuController::class, 'create'])->name('menus.create');
+    Route::post('menus', [MenuController::class, 'store'])->name('menus.store');
 
     // Pedidos
     Route::get('orders', [OrderController::class, 'index'])->name('orders.index');

@@ -47,6 +47,7 @@ import type {
 interface Props {
     table: Table;
     dishes: Dish[];
+    hasActiveMenu: boolean;
     types: SelectOption<DishType>[];
     activeOrder?: Order | null;
 }
@@ -71,6 +72,7 @@ function getProgressIndex(status: OrderStatus): number {
 export default function PublicMenu({
     table,
     dishes,
+    hasActiveMenu,
     types,
     activeOrder = null,
 }: Props) {
@@ -162,7 +164,7 @@ export default function PublicMenu({
 
         setSubmitting(true);
         router.post(
-            `/menu/mesa/${table.number}/order`,
+            `/menu/mesa/${table.public_id}/order`,
             { items },
             {
                 preserveScroll: true,
@@ -196,6 +198,49 @@ export default function PublicMenu({
     const progressIndex = activeOrder
         ? getProgressIndex(activeOrder.status)
         : -1;
+
+    if (!hasActiveMenu) {
+        return (
+            <div className="flex min-h-screen flex-col bg-background text-foreground">
+                <Head title={`Menú · Mesa #${table.number}`} />
+
+                <header className="sticky top-0 z-20 border-b border-border bg-card/95 backdrop-blur">
+                    <div className="mx-auto flex max-w-2xl items-center justify-between gap-3 px-4 py-3">
+                        <div className="flex min-w-0 items-center gap-2.5">
+                            <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-burgundy text-white shadow-xs">
+                                <AppLogoIcon className="size-5 text-white" />
+                            </div>
+                            <div className="min-w-0 leading-tight">
+                                <p className="truncate font-display text-base font-bold text-primary italic sm:text-lg">
+                                    Restaurante {brandTitle}
+                                </p>
+                                <p className="text-xs font-medium text-muted-foreground">
+                                    Carta Digital · Mesa #{table.number}
+                                </p>
+                            </div>
+                        </div>
+
+                        <span className="hidden shrink-0 rounded-full border border-primary/20 bg-accent px-2.5 py-1 text-xs font-semibold text-primary sm:inline-flex">
+                            Mesa #{table.number}
+                        </span>
+                    </div>
+                </header>
+
+                <main className="mx-auto flex w-full max-w-2xl flex-1 items-center justify-center px-4 py-10">
+                    <div className="w-full max-w-sm rounded-2xl border border-border bg-card p-8 text-center shadow-xs">
+                        <UtensilsCrossed className="mx-auto mb-4 size-10 text-muted-foreground/60" />
+                        <h1 className="text-lg font-bold text-foreground">
+                            Menú no disponible por ahora
+                        </h1>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                            Estamos preparando el menú del día. Si necesitas
+                            algo, avisa al personal.
+                        </p>
+                    </div>
+                </main>
+            </div>
+        );
+    }
 
     return (
         <div className="min-h-screen overflow-x-clip bg-background pb-28 text-foreground">
@@ -876,6 +921,22 @@ export default function PublicMenu({
                                             },
                                         )}
                                     </ol>
+                                </div>
+                            )}
+
+                            {/* Aviso hardcodeado para pedidos recién recibidos */}
+                            {activeOrder.status === 'pendiente' && (
+                                <div className="flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3.5 text-sm text-amber-700 dark:text-amber-400">
+                                    <Clock
+                                        className="mt-0.5 size-4 shrink-0"
+                                        aria-hidden="true"
+                                    />
+                                    <p>
+                                        Tu pedido ha sido recibido. Un mesero se
+                                        acercará para realizar el pago. Luego de
+                                        eso, entrará En Preparación en la
+                                        cocina.
+                                    </p>
                                 </div>
                             )}
 

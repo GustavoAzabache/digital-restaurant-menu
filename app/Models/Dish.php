@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\DishType;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Dish extends Model
 {
@@ -41,14 +42,21 @@ class Dish extends Model
     public function scopeOfType($query, DishType|string $type)
     {
         $value = $type instanceof DishType ? $type->value : $type;
+
         return $query->where('type', $value);
     }
 
-    public function orders(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    public function orders(): BelongsToMany
     {
         return $this->belongsToMany(Order::class)
             ->withPivot(['quantity', 'unit_price'])
             ->withTimestamps();
     }
 
+    public function menus(): BelongsToMany
+    {
+        return $this->belongsToMany(Menu::class, 'menu_dish')
+            ->withPivot(['position'])
+            ->withTimestamps();
+    }
 }
