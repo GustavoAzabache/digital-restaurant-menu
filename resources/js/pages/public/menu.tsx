@@ -185,3 +185,8 @@ export default function PublicMenu({ table, dishes, types }: Props) {
         </div>
     );
 }
+
+// ... todo el código de tu componente PublicMenu ...
+
+PublicMenu.layout = (page: React.ReactNode) => page;
+
