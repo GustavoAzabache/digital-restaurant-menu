@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import {
     ClipboardList,
     Eye,
@@ -6,6 +6,7 @@ import {
     List,
     MoreHorizontal,
     Search,
+    Loader2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { OrderStatusBadge } from '@/components/restaurant/status-badge';
@@ -36,6 +37,7 @@ import { Input } from '@/components/ui/input';
 import { formatCurrency } from '@/lib/dish-media';
 import { cn } from '@/lib/utils';
 import type { Order, OrderStatus, SelectOption } from '@/types/restaurant';
+import { usePendingAction } from '@/hooks/use-pending-action';
 
 interface Props {
     orders: Order[];
@@ -69,21 +71,23 @@ export default function OrdersIndex({ orders, statuses }: Props) {
     const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
     const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
+    const { run, isPending: isActionPending } = usePendingAction();
+
     const handleStatusChange = (orderId: number, status: OrderStatus) => {
-        router.patch(
-            `/orders/${orderId}/status`,
-            { status },
-            {
-                preserveScroll: true,
-                onSuccess: () => {
-                    if (selectedOrder?.id === orderId) {
-                        setSelectedOrder((prev) =>
-                            prev ? { ...prev, status } : null,
-                        );
-                    }
-                },
+        run({
+            key: `order-${orderId}`,
+            url: `/orders/${orderId}/status`,
+            data: { status },
+            successMessage: `Pedido #${orderId} actualizado`,
+            errorMessage: `No se pudo actualizar el pedido #${orderId}`,
+            onSuccess: () => {
+                if (selectedOrder?.id === orderId) {
+                    setSelectedOrder((prev) =>
+                        prev ? { ...prev, status } : null,
+                    );
+                }
             },
-        );
+        });
     };
 
     const getStatusLabel = (value: OrderStatus) =>
@@ -313,6 +317,9 @@ export default function OrdersIndex({ orders, statuses }: Props) {
                                                         {nextAction && (
                                                             <Button
                                                                 size="sm"
+                                                                disabled={isActionPending(
+                                                                    `order-${order.id}`,
+                                                                )}
                                                                 onClick={() =>
                                                                     handleStatusChange(
                                                                         order.id,
@@ -320,6 +327,11 @@ export default function OrdersIndex({ orders, statuses }: Props) {
                                                                     )
                                                                 }
                                                             >
+                                                                {isActionPending(
+                                                                    `order-${order.id}`,
+                                                                ) && (
+                                                                    <Loader2 className="size-4 animate-spin" />
+                                                                )}
                                                                 {
                                                                     nextAction.label
                                                                 }
@@ -370,7 +382,10 @@ export default function OrdersIndex({ orders, statuses }: Props) {
                                                                             }
                                                                             disabled={
                                                                                 order.status ===
-                                                                                st.value
+                                                                                    st.value ||
+                                                                                isActionPending(
+                                                                                    `order-${order.id}`,
+                                                                                )
                                                                             }
                                                                             onClick={() =>
                                                                                 handleStatusChange(
@@ -471,7 +486,12 @@ export default function OrdersIndex({ orders, statuses }: Props) {
                                                     ? 'default'
                                                     : 'outline'
                                             }
-                                            disabled={order.status === st.value}
+                                            disabled={
+                                                order.status === st.value ||
+                                                isActionPending(
+                                                    `order-${order.id}`,
+                                                )
+                                            }
                                             onClick={() =>
                                                 handleStatusChange(
                                                     order.id,
@@ -567,7 +587,10 @@ export default function OrdersIndex({ orders, statuses }: Props) {
                                             }
                                             disabled={
                                                 selectedOrder.status ===
-                                                st.value
+                                                    st.value ||
+                                                isActionPending(
+                                                    `order-${selectedOrder.id}`,
+                                                )
                                             }
                                             onClick={() =>
                                                 handleStatusChange(

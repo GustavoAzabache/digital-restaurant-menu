@@ -1,5 +1,5 @@
-import { Head, Link, router } from '@inertiajs/react';
-import { CalendarDays, Plus, UtensilsCrossed } from 'lucide-react';
+import { Head, Link } from '@inertiajs/react';
+import { CalendarDays, Loader2, Plus, UtensilsCrossed } from 'lucide-react';
 import { useState } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatCurrency } from '@/lib/dish-media';
 import { cn } from '@/lib/utils';
 import type { Dish, DishType, SelectOption } from '@/types/restaurant';
+import { usePendingAction } from '@/hooks/use-pending-action';
 
 interface MenuListItem {
     id: number;
@@ -38,8 +39,15 @@ export default function MenusIndex({ menus, types, dishCount }: Props) {
 
     const selectedMenu = menus.find((menu) => menu.id === selectedId) ?? null;
 
+    const { run, isPending } = usePendingAction();
+
     function activateMenu(menuId: number) {
-        router.patch(`/menus/${menuId}/activate`, {}, { preserveScroll: true });
+        run({
+            key: `menu-${menuId}`,
+            url: `/menus/${menuId}/activate`,
+            successMessage: 'Menú activado para hoy',
+            errorMessage: 'No se pudo activar el menú',
+        });
     }
 
     return (
@@ -170,13 +178,23 @@ export default function MenusIndex({ menus, types, dishCount }: Props) {
                                             )}
                                             <Button
                                                 type="button"
-                                                disabled={selectedMenu.active}
+                                                disabled={
+                                                    selectedMenu.active ||
+                                                    isPending(
+                                                        `menu-${selectedMenu.id}`,
+                                                    )
+                                                }
                                                 onClick={() =>
                                                     activateMenu(
                                                         selectedMenu.id,
                                                     )
                                                 }
                                             >
+                                                {isPending(
+                                                    `menu-${selectedMenu.id}`,
+                                                ) && (
+                                                    <Loader2 className="size-4 animate-spin" />
+                                                )}
                                                 {selectedMenu.active
                                                     ? 'Ya está activo'
                                                     : 'Activar para hoy'}

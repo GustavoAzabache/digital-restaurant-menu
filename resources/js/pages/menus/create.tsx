@@ -6,8 +6,10 @@ import {
     Search,
     UtensilsCrossed,
     X,
+    Loader2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -47,6 +49,7 @@ export default function MenusCreate({ dishes, types, hasMenus }: Props) {
         'all',
     );
     const [search, setSearch] = useState('');
+    const [saving, setSaving] = useState(false);
 
     const dishById = useMemo(
         () => new Map(dishes.map((dish) => [dish.id, dish])),
@@ -105,10 +108,33 @@ export default function MenusCreate({ dishes, types, hasMenus }: Props) {
             return;
         }
 
+        if (saving) {
+            return;
+        }
+
+        setSaving(true);
         router.post(
             '/menus',
             { name: menuName.trim() || null, dishes: orderedIds },
-            { preserveScroll: true },
+            {
+                preserveScroll: true,
+                onError: (errors) =>
+                    toast.error('No se pudo guardar el menú', {
+                        description:
+                            Object.values(errors)[0] ?? 'Inténtalo de nuevo.',
+                    }),
+                onHttpException: () => {
+                    toast.error('No se pudo guardar el menú', {
+                        description: 'El servidor respondió con un error.',
+                    });
+                },
+                onNetworkError: () => {
+                    toast.error('No se pudo guardar el menú', {
+                        description: 'Sin conexión con el servidor.',
+                    });
+                },
+                onFinish: () => setSaving(false),
+            },
         );
     }
 
@@ -302,12 +328,17 @@ export default function MenusCreate({ dishes, types, hasMenus }: Props) {
                             <Button
                                 type="button"
                                 onClick={saveMenu}
-                                disabled={addedCount === 0}
+                                disabled={addedCount === 0 || saving}
                                 className="mt-5 shrink-0"
                             >
-                                {hasMenus
-                                    ? 'Guardar menú'
-                                    : 'Crea tu primer menú'}
+                                {saving && (
+                                    <Loader2 className="size-4 animate-spin" />
+                                )}
+                                {saving
+                                    ? 'Guardando…'
+                                    : hasMenus
+                                      ? 'Guardar menú'
+                                      : 'Crea tu primer menú'}
                             </Button>
                         </CardHeader>
                         <CardContent className="flex flex-col gap-4">

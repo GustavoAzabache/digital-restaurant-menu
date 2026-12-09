@@ -1,5 +1,5 @@
-import { Head, router } from '@inertiajs/react';
-import { ChefHat, Check, ClipboardList, Eye } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { ChefHat, Check, ClipboardList, Eye, Loader2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
@@ -18,7 +18,9 @@ import {
     DialogHeader,
     DialogTitle,
 } from '@/components/ui/dialog';
+import { usePendingAction } from '@/hooks/use-pending-action';
 import { formatCurrency } from '@/lib/dish-media';
+import { cn } from '@/lib/utils';
 import type { Order, OrderStatus, SelectOption } from '@/types/restaurant';
 
 interface Props {
@@ -43,28 +45,43 @@ export default function ComandasIndex({ orders, statuses }: Props) {
     );
 
     // El mozo no controla la velocidad de la cocina, solo atiende.
+    const { run, isPending } = usePendingAction();
+
     function changeStatus(order: Order, status: OrderStatus) {
-        router.patch(
-            `/comandas/${order.id}/status`,
-            { status },
-            { preserveScroll: true },
-        );
+        run({
+            key: `comanda-${order.id}`,
+            url: `/comandas/${order.id}/status`,
+            data: { status },
+            successMessage:
+                status === 'servido'
+                    ? `Mesa #${order.table?.number ?? order.table_id} marcada como servida`
+                    : `Mesa #${order.table?.number ?? order.table_id} enviada a cocina`,
+            errorMessage: 'No se pudo actualizar la comanda',
+        });
     }
 
     // Máquina de estados de la comanda: mientras no vaya a cocina
     // (pendiente o pagado) solo se ofrece "Enviar a cocina"; ya en
     // cocina solo "Marcar servido".
     function statusAction(order: Order): ReactNode {
+        const busy = isPending(`comanda-${order.id}`);
+
         if (order.status === 'preparando') {
             return (
                 <Button
                     type="button"
                     size="sm"
                     className="flex-1"
+                    disabled={busy}
+                    aria-busy={busy}
                     onClick={() => changeStatus(order, 'servido')}
                 >
-                    <Check className="size-4" />
-                    Marcar servido
+                    {busy ? (
+                        <Loader2 className="size-4 animate-spin" />
+                    ) : (
+                        <Check className="size-4" />
+                    )}
+                    {busy ? 'Guardando…' : 'Marcar servido'}
                 </Button>
             );
         }
@@ -74,21 +91,41 @@ export default function ComandasIndex({ orders, statuses }: Props) {
                 type="button"
                 size="sm"
                 className="flex-1"
+                disabled={busy}
+                aria-busy={busy}
                 onClick={() => changeStatus(order, 'preparando')}
             >
-                <ChefHat className="size-4" />
-                Enviar a cocina
+                {busy ? (
+                    <Loader2 className="size-4 animate-spin" />
+                ) : (
+                    <ChefHat className="size-4" />
+                )}
+                {busy ? 'Guardando…' : 'Enviar a cocina'}
             </Button>
         );
     }
 
     function renderCard(order: Order, action?: ReactNode) {
         return (
-            <Card key={order.id} className="flex flex-col justify-between">
+            <Card
+                key={order.id}
+                aria-busy={isPending(`comanda-${order.id}`)}
+                className={cn(
+                    'flex animate-in flex-col justify-between transition-opacity duration-300 fade-in-0 slide-in-from-bottom-1',
+                    isPending(`comanda-${order.id}`) && 'opacity-70',
+                    order.status === 'pendiente' &&
+                        'border-amber-300/80 ring-1 ring-amber-200/60',
+                )}
+            >
                 <CardHeader className="flex-row items-start justify-between gap-2 pb-1">
-                    <CardTitle className="text-base font-bold">
-                        Mesa #{order.table?.number ?? order.table_id}
-                    </CardTitle>
+                    <div>
+                        <CardTitle className="text-base font-bold">
+                            Mesa #{order.table?.number ?? order.table_id}
+                        </CardTitle>
+                        <p className="text-xs text-muted-foreground">
+                            Orden #{order.id}
+                        </p>
+                    </div>
                     <OrderStatusBadge
                         status={order.status}
                         label={getStatusLabel(order.status)}
@@ -174,7 +211,11 @@ export default function ComandasIndex({ orders, statuses }: Props) {
                     </div>
                 </header>
 
-                <main className="mx-auto max-w-6xl px-4 pt-10 pb-8">
+                <main className="mx-auto max-w-6xl px-4 pt-6 pb-8 sm:pt-10">
+                    <p className="sr-only" role="status" aria-live="polite">
+                        {toBillOrders.length} por atender,{' '}
+                        {cookingOrders.length} en preparación
+                    </p>
                     {orders.length === 0 ? (
                         <div className="mx-auto mt-16 max-w-sm rounded-2xl border border-border bg-card p-8 text-center shadow-xs">
                             <ClipboardList className="mx-auto mb-4 size-10 text-muted-foreground/60" />
@@ -194,7 +235,7 @@ export default function ComandasIndex({ orders, statuses }: Props) {
                                     <h2 className="text-sm font-bold tracking-wide text-foreground uppercase">
                                         Pendiente
                                     </h2>
-                                    <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-semibold text-primary tabular-nums">
+                                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800 tabular-nums transition-colors">
                                         {toBillOrders.length}
                                     </span>
                                 </div>

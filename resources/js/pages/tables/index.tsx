@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import {
     Armchair,
     CheckCircle2,
@@ -6,6 +6,7 @@ import {
     ExternalLink,
     QrCode,
     Users,
+    Loader2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { StatCard } from '@/components/restaurant/stat-card';
@@ -24,6 +25,7 @@ import {
 import { formatCurrency, RESTAURANT_INTERIOR_IMAGE } from '@/lib/dish-media';
 import { cn } from '@/lib/utils';
 import type { Table } from '@/types/restaurant';
+import { usePendingAction } from '@/hooks/use-pending-action';
 
 type TableFilter = 'all' | 'available' | 'occupied';
 
@@ -38,8 +40,17 @@ function getTableVisualState(
 export default function TablesIndex({ tables }: { tables: Table[] }) {
     const [filter, setFilter] = useState<TableFilter>('all');
 
-    const handleToggle = (tableId: number) => {
-        router.patch(`/tables/${tableId}/toggle`, {}, { preserveScroll: true });
+    const { run, isPending } = usePendingAction();
+
+    const handleToggle = (table: Table) => {
+        run({
+            key: `table-${table.id}`,
+            url: `/tables/${table.id}/toggle`,
+            successMessage: table.is_occupied
+                ? `Mesa #${table.number} liberada`
+                : `Mesa #${table.number} ocupada`,
+            errorMessage: `No se pudo cambiar la mesa #${table.number}`,
+        });
     };
 
     const availableCount = tables.filter((t) => !t.is_occupied).length;
@@ -269,10 +280,14 @@ export default function TablesIndex({ tables }: { tables: Table[] }) {
                                                     : 'default'
                                             }
                                             className="flex-1"
-                                            onClick={() =>
-                                                handleToggle(table.id)
-                                            }
+                                            disabled={isPending(
+                                                `table-${table.id}`,
+                                            )}
+                                            onClick={() => handleToggle(table)}
                                         >
+                                            {isPending(`table-${table.id}`) && (
+                                                <Loader2 className="size-4 animate-spin" />
+                                            )}
                                             {table.is_occupied
                                                 ? 'Liberar mesa'
                                                 : 'Ocupar mesa'}

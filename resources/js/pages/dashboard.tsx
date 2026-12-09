@@ -1,4 +1,4 @@
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import {
     Armchair,
     ArrowRight,
@@ -8,6 +8,7 @@ import {
     Eye,
     Utensils,
     UtensilsCrossed,
+    Loader2,
 } from 'lucide-react';
 import { useState } from 'react';
 import { StatCard } from '@/components/restaurant/stat-card';
@@ -39,6 +40,7 @@ import type {
     SelectOption,
     Table,
 } from '@/types/restaurant';
+import { usePendingAction } from '@/hooks/use-pending-action';
 
 interface DashboardStats {
     availableTables: number;
@@ -87,26 +89,29 @@ export default function Dashboard({
     const getStatusLabel = (value: OrderStatus) =>
         statuses.find((s) => s.value === value)?.label ?? value;
 
-    const handleToggleTable = (tableId: number) => {
-        router.patch(
-            `/tables/${tableId}/toggle`,
-            {},
-            {
-                preserveScroll: true,
-                onSuccess: () => setSelectedTable(null),
-            },
-        );
+    const { run, isPending } = usePendingAction();
+
+    const handleToggleTable = (table: Table) => {
+        run({
+            key: `table-${table.id}`,
+            url: `/tables/${table.id}/toggle`,
+            successMessage: table.is_occupied
+                ? `Mesa #${table.number} liberada`
+                : `Mesa #${table.number} ocupada`,
+            errorMessage: `No se pudo cambiar la mesa #${table.number}`,
+            onSuccess: () => setSelectedTable(null),
+        });
     };
 
     const handleStatusChange = (orderId: number, status: OrderStatus) => {
-        router.patch(
-            `/orders/${orderId}/status`,
-            { status },
-            {
-                preserveScroll: true,
-                onSuccess: () => setSelectedOrder(null),
-            },
-        );
+        run({
+            key: `order-${orderId}`,
+            url: `/orders/${orderId}/status`,
+            data: { status },
+            successMessage: `Pedido #${orderId} actualizado`,
+            errorMessage: `No se pudo actualizar el pedido #${orderId}`,
+            onSuccess: () => setSelectedOrder(null),
+        });
     };
 
     const getDishSummary = (order: Order): string => {
@@ -534,10 +539,16 @@ export default function Dashboard({
                                             : 'default'
                                     }
                                     className="w-full"
+                                    disabled={isPending(
+                                        `table-${selectedTable.id}`,
+                                    )}
                                     onClick={() =>
-                                        handleToggleTable(selectedTable.id)
+                                        handleToggleTable(selectedTable)
                                     }
                                 >
+                                    {isPending(`table-${selectedTable.id}`) && (
+                                        <Loader2 className="size-4 animate-spin" />
+                                    )}
                                     {selectedTable.is_occupied
                                         ? 'Liberar mesa'
                                         : 'Ocupar mesa'}
@@ -642,7 +653,10 @@ export default function Dashboard({
                                             }
                                             disabled={
                                                 selectedOrder.status ===
-                                                st.value
+                                                    st.value ||
+                                                isPending(
+                                                    `order-${selectedOrder.id}`,
+                                                )
                                             }
                                             onClick={() =>
                                                 handleStatusChange(

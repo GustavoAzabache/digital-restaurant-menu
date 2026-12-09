@@ -6,6 +6,7 @@ import {
     CheckCircle2,
     ChefHat,
     Clock,
+    Loader2,
     Minus,
     Plus,
     RefreshCw,
@@ -87,6 +88,7 @@ export default function PublicMenu({
     const [trackingOpen, setTrackingOpen] = useState(false);
     const [justConfirmed, setJustConfirmed] = useState(false);
     const [reloadingStatus, setReloadingStatus] = useState(false);
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
     const { flash, name } = usePage<{
         flash?: { success?: string | null; error?: string | null };
@@ -160,9 +162,10 @@ export default function PublicMenu({
             quantity,
         }));
 
-        if (items.length === 0) return;
+        if (items.length === 0 || submitting) return;
 
         setSubmitting(true);
+        setSubmitError(null);
         router.post(
             `/menu/mesa/${table.public_id}/order`,
             { items },
@@ -173,6 +176,22 @@ export default function PublicMenu({
                     setCartOpen(false);
                     setJustConfirmed(true);
                     setTrackingOpen(true);
+                },
+                // El carrito se conserva: el cliente puede reintentar.
+                onError: (errors) =>
+                    setSubmitError(
+                        Object.values(errors)[0] ??
+                            'No se pudo enviar el pedido. Revisa tu carrito e inténtalo de nuevo.',
+                    ),
+                onHttpException: () => {
+                    setSubmitError(
+                        'El servidor no pudo registrar tu pedido. Tu carrito sigue intacto; inténtalo de nuevo.',
+                    );
+                },
+                onNetworkError: () => {
+                    setSubmitError(
+                        'Sin conexión. Tu carrito sigue intacto; reintenta cuando vuelva la señal.',
+                    );
                 },
                 onFinish: () => setSubmitting(false),
             },
@@ -276,7 +295,10 @@ export default function PublicMenu({
                         >
                             <ShoppingBag className="size-5 text-primary" />
                             {totalItems > 0 && (
-                                <span className="absolute -top-1 -right-1 flex min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-white shadow-xs">
+                                <span
+                                    key={totalItems}
+                                    className="absolute -top-1 -right-1 flex min-w-5 animate-in items-center justify-center rounded-full bg-primary px-1 text-[11px] font-bold text-white shadow-xs duration-200 zoom-in-50"
+                                >
                                     {totalItems}
                                 </span>
                             )}
@@ -378,7 +400,7 @@ export default function PublicMenu({
 
                 {/* Navegación por categorías */}
                 <section aria-label="Categorías del menú" className="space-y-2">
-                    <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+                    <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
                         <button
                             type="button"
                             onClick={() => setActiveCategory('all')}
@@ -700,7 +722,13 @@ export default function PublicMenu({
             </Dialog>
 
             {/* Drawer / Sheet del Carrito ("Tu Pedido") */}
-            <Sheet open={cartOpen} onOpenChange={setCartOpen}>
+            <Sheet
+                open={cartOpen}
+                onOpenChange={(open) => {
+                    setCartOpen(open);
+                    if (!open) setSubmitError(null);
+                }}
+            >
                 <SheetContent
                     side="right"
                     className="flex w-full flex-col bg-card p-0 sm:max-w-md"
@@ -832,13 +860,31 @@ export default function PublicMenu({
                                     </div>
                                 </div>
 
+                                {submitError && (
+                                    <div
+                                        role="alert"
+                                        className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
+                                    >
+                                        <AlertTriangle
+                                            className="mt-0.5 size-4 shrink-0"
+                                            aria-hidden="true"
+                                        />
+                                        <p>{submitError}</p>
+                                    </div>
+                                )}
+
                                 <Button
                                     size="lg"
                                     className="h-12 w-full rounded-xl text-base font-semibold"
                                     disabled={submitting}
+                                    aria-busy={submitting}
                                     onClick={handleSendOrder}
                                 >
-                                    <Check className="size-5" />
+                                    {submitting ? (
+                                        <Loader2 className="size-5 animate-spin" />
+                                    ) : (
+                                        <Check className="size-5" />
+                                    )}
                                     {submitting
                                         ? 'Enviando pedido...'
                                         : 'Confirmar Pedido'}
